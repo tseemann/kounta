@@ -141,6 +141,17 @@ EOF
   grep -q '^AAAAAAA' "$out"
   ! grep -q '^CCCCCCC' "$out"
 }
+@test "Maxcount option validation and capping" {
+  run ! "$exe" --maxcount 0 --out "$BATS_TEST_TMPDIR/out.tsv" NC_002023.fna
+  [[ "$output" =~ "ERROR" ]]
+  run ! "$exe" --maxcount 4294967296 --out "$BATS_TEST_TMPDIR/out.tsv" NC_002023.fna
+  [[ "$output" =~ "ERROR" ]]
+  local out="$BATS_TEST_TMPDIR/max1.tsv"
+  run -0 "$exe" --kmer 7 --maxcount 1 --out "$out" NC_002023.fna
+  [[ -s "$out" ]]
+  # Every count in column 2 must be <= 1
+  run -0 awk -F'\t' 'NR>1 && $2 > 1 { exit 1 }' "$out"
+}
 @test "Perl Biotool modules unit tests" {
   run -0 perl -I"$dir/../perl5" -w -e '
     use strict;

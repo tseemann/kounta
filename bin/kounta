@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.40',
+    version => '0.2.41',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -47,13 +47,15 @@ sub main {
     threads => { type=>'int', default=>1, need=>1, desc=>"Threads to use" },
     ram => { type=>'int', default=>4, need=>1, desc=>"RAM in gigabytes to use" },
     minfreq => { type=>'int', default=>3, need=>1, desc=>"Min k-mer frequency (FASTQ only)" },
-    tempdir => { type=>'string', default=>'auto', desc=>"Fast working directory" }
+    tempdir => { type=>'string', default=>'auto', desc=>"Fast working directory" },
+    maxcount => { type=>'int', default=>65535, need=>1, desc=>"Max k-mer counter value" },
 #    binary => { type=>'', desc=>"Output binary presence/absence instead of counts" },
   });
 
-  for my $pos (qw(kmer threads ram minfreq)) {
+  for my $pos (qw(kmer threads ram minfreq maxcount)) {
     err("Option --$pos must be >= 1") if $$opt{$pos} < 1;
   }
+  err("Option --maxcount must be <= 4294967295") if $$opt{maxcount} > 4294967295;
 
   # if user provided a FOFN, add to ARGV list
   if ($$opt{fofn}) {
@@ -105,8 +107,8 @@ sub main {
     my $q_db = shell_quote("$dir/$tid");
     my $q_dir = shell_quote($dir);
     my $q_kmers = shell_quote("$dir/$tid.kmers");
-    my $kmc = sprintf "kmc -cs65535 -m%d -sm -k%d -t%d $fmt $q_path $q_db $q_dir 1>/dev/null",
-                $$opt{ram}, $$opt{kmer}, $$opt{threads};
+    my $kmc = sprintf "kmc -cs%u -m%d -sm -k%d -t%d $fmt $q_path $q_db $q_dir 1>/dev/null",
+                $$opt{maxcount}, $$opt{ram}, $$opt{kmer}, $$opt{threads};
     run_cmd($kmc);
     
     msg("Sorting k-mers in $file");    

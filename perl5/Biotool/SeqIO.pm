@@ -190,12 +190,14 @@ sub read_genbank {
   open my $GBK, '<', $fname or err("Could not read GenBank '$fname': $!");
   my %s;
   my %f;
+  my $last_tag = '';
   while (<$GBK>) {
     chomp;
     # start a new record
     if (m/^LOCUS\s+(\S+)/) {
       %s = (ID => $1); # start new seq
       %f = ();
+      $last_tag = '';
     }
     # description
     elsif (m/^DEFINITION\s+(.*)$/) {
@@ -207,27 +209,46 @@ sub read_genbank {
       $dna =~ s/\s//g;
       $s{SEQ} .= $dna;
     }
-    # CDS complement(400..600)
-    elsif (m/^\s{5}(\S+)\s+(\w+\()?(\d+)\.\.(\d+)/) {
-      # save prev one if there was one
-      push @{$s{ANNO}}, { %f } if $f{ftype};
-      # start new one
-      %f = (
-        seqid => $s{ID}, 
-        ftype => $1,
-        begin => $3, 
-        end => $4,
-        strand => (defined $2 && $2 =~ m/^compl/) ? '-' : '+',
-      );
+    # CDS complement(400..600) or join(100..200,300..400)
+    elsif (m/^\s{5}(\S+)\s+(\S+)/) {
+      my($ftype, $loc) = ($1, $2);
+      my @coords = $loc =~ m/(\d+)/g;
+      if (@coords >= 2) {
+        # save prev one if there was one
+        push @{$s{ANNO}}, { %f } if $f{ftype};
+        # start new one
+        %f = (
+          seqid => $s{ID}, 
+          ftype => $ftype,
+          begin => $coords[0], 
+          end => $coords[-1],
+          strand => ($loc =~ m/^complement/i) ? '-' : '+',
+        );
+        $last_tag = '';
+      }
     }
     # /tag=value
-    elsif (m'^\s{21}/(\w+)=\"?([^"]+)"?') {
-      $f{$1} = $2;
+    elsif (m'^\s{21}/(\w+)=(.*)$') {
+      $last_tag = $1;
+      my $val = $2;
+      my $quoted = ($val =~ s/^"//);
+      my $closed = !$quoted || ($val =~ s/"$//);
+      $f{$last_tag} = $val;
+      $last_tag = '' if $closed;
+    }
+    # continuation of multi-line /tag="value..."
+    elsif ($last_tag && m'^\s{21}(.+)$') {
+      my $cont = $1;
+      my $closed = ($cont =~ s/"$//);
+      my $sep = ($last_tag eq 'translation') ? '' : ' ';
+      $f{$last_tag} .= $sep . $cont;
+      $last_tag = '' if $closed;
     }
     # end of record
     elsif (m{^//}) {
       push @{$s{ANNO}}, { %f } if $f{ftype};
       %f = ();
+      $last_tag = '';
       push @seq, { %s };
     }
   }
@@ -267,9 +288,8 @@ sub write_genbank {
     if (exists $s->{ANNO}) {
       for my $f (@{ $s->{ANNO} }) {
         my $pos = $f->{begin}.'..'.$f->{end};
-        $pos = "complement($pos)" if $f->{strand} eq '-';
-        printf $GBK "     %-15s $pos\n",
-          $f->{ftype}, $f->{begin}, $f->{end};
+        $pos = "complement($pos)" if defined $f->{strand} && $f->{strand} eq '-';
+        printf $GBK "     %-15s %s\n", $f->{ftype}, $pos;
         for my $t (keys %$f) {
           next if $GBK_SKIP{$t};
           my $q = $f->{$t} =~ m/^\d+$/ ? '' : '"';

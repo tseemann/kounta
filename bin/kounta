@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.39',
+    version => '0.2.40',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -70,8 +70,8 @@ sub main {
   require_exe($_) for qw(sort join paste uniq wc grep parallel kmc kmc_tools);
 #  return if $opt->{check};
 
-  system("sort --help | grep 'parallel=' > /dev/null")
-    and err("Only GNU sort is supported, you probably have MacOS/BSD sort.");
+  system("sort --parallel 1 --buffer-size 1M -m --batch-size=2 /dev/null > /dev/null 2>&1")
+    and err("Only GNU/uutils sort supporting --parallel, --buffer-size, and --batch-size is supported.");
 
   ($$opt{ARGV} && @{$$opt{ARGV}}) or err("Please provide some contig or read files");
   my @seqfile = $opt->{ARGV}->@*;

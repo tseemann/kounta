@@ -46,16 +46,16 @@ sub read_fasta {
     #msg("line=[$_]");
     chomp;
     if (m/^\s*>(\S+)(?:\s+(.*))?$/) {
-      push @seq, { ID=>$id,DESC=>$desc,SEQ=>$seq } if $seq;
+      push @seq, { ID=>$id,DESC=>$desc,SEQ=>$seq } if defined $id;
       ($id,$desc) = ($1,$2);
       #msg("id=[$id] desc=[$desc]");
       $seq = '';
     }
     else {
-      $seq .= $_;
+      $seq .= $_ if defined $id;
     }
   }
-  push @seq, { ID=>$id,DESC=>$desc,SEQ=>$seq } if $seq;
+  push @seq, { ID=>$id,DESC=>$desc,SEQ=>$seq } if defined $id;
   close $FASTA;
   
   map { $_->{SEQ} =~ s/[^AGTC]/N/gi } @seq if $$opt{ambig};

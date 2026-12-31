@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.41',
+    version => '0.2.42',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -52,10 +52,11 @@ sub main {
 #    binary => { type=>'', desc=>"Output binary presence/absence instead of counts" },
   });
 
-  for my $pos (qw(kmer threads ram minfreq maxcount)) {
+  for my $pos (qw(kmer threads ram minfreq)) {
     err("Option --$pos must be >= 1") if $$opt{$pos} < 1;
   }
-  err("Option --maxcount must be <= 4294967295") if $$opt{maxcount} > 4294967295;
+  err("Option --maxcount must be between 2 and 4294967295")
+    if $$opt{maxcount} < 2 || $$opt{maxcount} > 4294967295;
 
   # if user provided a FOFN, add to ARGV list
   if ($$opt{fofn}) {

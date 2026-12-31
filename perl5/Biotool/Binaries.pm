@@ -55,7 +55,7 @@ sub which_exe {
   my($exe) = @_;
   for my $dir (File::Spec->path) {
     my $path = "$dir/$exe";
-    return $path if -r $path and -x _;
+    return $path if -f $path and -r _ and -x _;
   }
 }
 

@@ -15,10 +15,10 @@ sub load_sequence {
   my($fname, $opt) = @_;
   # FIXME: could use IO::Handle->ungetc() here?
   $_ = $fname;
-  return load_gff3($fname, $opt) if m/\.gff/i;
-  return load_genbank($fname, $opt) if m/\.(gbk|gb|gbff)/i;
-  return load_fastq($fname, $opt) if m"\.f(ast)?q"i;
-  return load_fasta($fname, $opt);
+  return read_gff3($fname, $opt) if m/\.gff/i;
+  return read_genbank($fname, $opt) if m/\.(gbk|gb|gbff)/i;
+  err("FASTQ reading is not implemented yet") if m"\.f(ast)?q"i;
+  return read_fasta($fname, $opt);
 }
 
 #...................................................

@@ -66,9 +66,8 @@ sub require_exe {
     $cmd = $VERSION{$exe} || "$exe --version 2>&1";
   }
   my($line) = qx"$cmd";
-  chomp $line;
-  $line =~ m/(\d+\.\d+(\.\d+)?)/;
-  my $ver = $1 || 'unknown';
+  chomp $line if defined $line;
+  my $ver = (defined $line && $line =~ m/(\d+\.\d+(\.\d+)?)/) ? $1 : 'unknown';
   msg("Found: $exe $ver => $path");
 }
 

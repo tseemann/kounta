@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.26',
+    version => '0.2.27',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -75,7 +75,7 @@ sub main {
 
   ($$opt{ARGV} && @{$$opt{ARGV}}) or err("Please provide some contig or read files");
   my @seqfile = $opt->{ARGV}->@*;
-  map { -r $_ or err("Can't read input file '$_'") } @seqfile;
+  map { (-f $_ && -r _) or err("Can't read input file '$_'") } @seqfile;
 
   # use system tempdir() unless user requests a folder
   my $dir = $$opt{tempdir};

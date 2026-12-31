@@ -81,7 +81,7 @@ sub read_gff3 {
   my($fname, $opt) = @_;
   open my $GFF, '<', $fname;
   my %seq;
-  my $id;  # id of curr se when in fadst section
+  my $id;  # id of curr seq when in fasta section
   while (<$GFF>) {
     chomp;
     # header or comment line?
@@ -187,9 +187,9 @@ sub read_genbank {
       $dna =~ s/\s//g;
       $s{SEQ} .= $dna;
     }
-    # CDS complement(400.600)
+    # CDS complement(400..600)
     elsif (m/^\s{5}(\S+)\s+(\w+\()?(\d+)\.\.(\d+)/) {
-      # save prev one if these was one
+      # save prev one if there was one
       push @{$s{ANNO}}, { %f } if $f{ftype};
       # start new one
       %f = (
@@ -292,7 +292,7 @@ sub load_bed {
 }
 
 #..................................................
-# take to hashes eg. from load_fasta and load_bed
+# take two hashes eg. from load_fasta and load_bed
 # and merge them and check for seq-ID consistency
 
 sub merge_seq_hashes {

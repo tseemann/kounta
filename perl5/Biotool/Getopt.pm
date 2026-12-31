@@ -26,7 +26,7 @@ sub validate {
   };
   exists $valid->{$type} or err("Don't know how to validate type '$type'");
   my $ok = $valid->{$type}->($value);
-  err("Paramater '$value' is not a valid $type type") unless $ok;
+  err("Parameter '$value' is not a valid $type type") unless $ok;
   return $ok; 
 }
 

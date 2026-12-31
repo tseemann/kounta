@@ -12,7 +12,7 @@ Build a multi-genome unique k-mer count matrix
 
 This tool will take a bunch (N) of contigs (FASTA) or reads (FASTQ.gz)
 and generate a tab-separated matrix with M rows and N+1 columns,
-where M is the number unique k-mers found across the inputs, 
+where M is the number of unique k-mers found across the inputs, 
 and the columns are the k-mer string and the counts for the N genomes.
 
 It relies on `kmc` for efficient k-mer counting, then uses standard
@@ -64,13 +64,13 @@ etc.
 ## Notes
 
 * Do not mix samples of reads and contigs, because the k-mer frequencies
-will be not comparable.
+will not be comparable.
 * When using reads, the minimum k-mer frequency reported is `--minfreq`
 * When using reads, it is recommended to only use R1, and ignore R2 as it is
 normally noisier and more error-prone, and doesn't add much extra
 information
 * If you only want "core" k-mers, you can `grep -v -w 0 kmers.tsv > core.tsv`
- (NOTE: will removed header line)
+ (NOTE: will remove header line)
 * To binarize the results to presence/absence you can
 `sed -e '1 ! s/[1-9][0-9]*/1/g' kmers.tsv > yesno.tsv`
 (NOTE: will mess up header line)

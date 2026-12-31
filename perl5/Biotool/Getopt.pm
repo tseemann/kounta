@@ -46,7 +46,7 @@ sub show_help {
       $opt,
       $$p{$opt}{type},
       $$p{$opt}{desc}||'',
-      ($$p{$opt}{default} ? " [".$$p{$opt}{default}."]" : '');
+      (defined $$p{$opt}{default} ? " [".$$p{$opt}{default}."]" : '');
   }
   printf "AUTHOR\n  %s\n", $d->{author} if $d->{author};
   printf "HOMEPAGE\n  %s\n", $d->{url} if $d->{url};

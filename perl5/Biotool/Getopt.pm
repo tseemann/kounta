@@ -65,7 +65,11 @@ sub getopt {
   my $opt = {};
   my $switch = '';
   while (my $arg = shift @ARGV) {
-    msg("Checking arg=[$arg]") if $DEBUG;;
+    msg("Checking arg=[$arg]") if $DEBUG;
+    if ($arg eq '--' && !$switch) {
+      push @{ $opt->{ARGV} }, @ARGV;
+      last;
+    }
     if ($arg =~ m/^--?([a-zA-Z_]\w*)(=(.*))?$/
         && (!$switch || exists $p->{$1} || $1 =~ m/^(h|help|V|version)$/)) {
       err("Option --$switch requires a value") if $switch;

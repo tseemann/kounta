@@ -25,12 +25,21 @@ sub load_sequence {
 #...................................................
 sub write_fasta {
   my($fname, $seqs, $opt) = @_;
-  $$opt{width} ||= 60;
+  my $width = ($opt && $$opt{width}) ? $$opt{width} : 60;
   open my $FASTA, '>', $fname or err("Could not write FASTA '$fname': $!");
   for my $seq (@$seqs) {
     print $FASTA ">", $$seq{ID};
-    print $FASTA " ", $$seq{DESC} if $$seq{DESC};
-    print $FASTA "\n", $$seq{SEQ},"\n"; 
+    print $FASTA " ", $$seq{DESC} if defined $$seq{DESC} && length $$seq{DESC};
+    print $FASTA "\n";
+    my $s = $$seq{SEQ} // '';
+    if ($width > 0 && length($s) > 0) {
+      for (my $i = 0; $i < length($s); $i += $width) {
+        print $FASTA substr($s, $i, $width), "\n";
+      }
+    }
+    else {
+      print $FASTA $s, "\n";
+    }
   }
   close $FASTA;
   return;

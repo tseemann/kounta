@@ -30,7 +30,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.6',
+    version => '0.2.7',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -81,24 +81,28 @@ sub main {
                      $$opt{threads}, $$opt{ram};
   
   my @prefix;
-  for my $path (@seqfile) {
+  my @temp_id;
+  for my $i (0 .. $#seqfile) {
+    my $path = $seqfile[$i];
     my $file = basename($path);
+    my $tid = sprintf("sample_%06d", $i);
     push @prefix, $file;
+    push @temp_id, $tid;
     
     msg("Counting k-mers in $path");
     my $fmt = $file =~ m/\.f(ast)?q/ ? "-fq -ci".$$opt{minfreq} : "-fm -ci1";
-    my $kmc = sprintf "kmc -cs65535 -m%d -sm -k%d -t%d $fmt $path $dir/$file $dir 1>/dev/null",
+    my $kmc = sprintf "kmc -cs65535 -m%d -sm -k%d -t%d $fmt $path $dir/$tid $dir 1>/dev/null",
                 $$opt{ram}, $$opt{kmer}, $$opt{threads};
     run_cmd($kmc);
     
     msg("Sorting k-mers in $file");    
     # https://github.com/refresh-bio/KMC/issues/131
-    # my $dump = "kmc_dump $dir/$file /dev/stdout | $sort -k1,1d > $dir/$file.kmers";
-    my $dump = "kmc_tools transform $dir/$file dump -s $dir/$file.kmers";
+    # my $dump = "kmc_dump $dir/$tid /dev/stdout | $sort -k1,1d > $dir/$tid.kmers";
+    my $dump = "kmc_tools transform $dir/$tid dump -s $dir/$tid.kmers";
     run_cmd($dump);
-    unlink "$dir/$file.kmc_suf";
-    unlink "$dir/$file.kmc_pre";
-    run_cmd("head -n 5 $dir/$file.kmers");
+    unlink "$dir/$tid.kmc_suf";
+    unlink "$dir/$tid.kmc_pre";
+    run_cmd("head -n 5 $dir/$tid.kmers");
   }
 
   my $nsamp = scalar(@prefix);
@@ -110,7 +114,7 @@ sub main {
   run_cmd("head -n 10 $dir/uniqmers");
 
   msg("Joining uniqmers to sample k-mer counts");
-  my @pin = map { "$dir/$_.kmers" } @prefix;
+  my @pin = map { "$dir/$_.kmers" } @temp_id;
   my $pjoin = "parallel -j $$opt{threads} -v"
             . " \"join -o '1.1 2.2' -j 1 -a 1 -e 0 $dir/uniqmers {}" 
             . " | cut -d ' ' -f 2 > {.}.count\" ::: @pin";
@@ -124,7 +128,7 @@ sub main {
   
   # append matrix
   msg("Combining $nsamp count files.");
-  my @bits = map { "$dir/$_" } ('uniqmers', map { "$_.count" } @prefix);
+  my @bits = map { "$dir/$_" } ('uniqmers', map { "$_.count" } @temp_id);
   my $paste = "paste @bits >> ".$$opt{out};
   run_cmd($paste);
 

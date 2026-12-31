@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.9',
+    version => '0.2.10',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -96,7 +96,7 @@ sub main {
     push @temp_id, $tid;
     
     msg("Counting k-mers in $path");
-    my $fmt = $file =~ m/\.f(ast)?q/ ? "-fq -ci".$$opt{minfreq} : "-fm -ci1";
+    my $fmt = $file =~ m/\.f(ast)?q(\.(gz|bz2|xz))?$/i ? "-fq -ci".$$opt{minfreq} : "-fm -ci1";
     my $q_path = shell_quote($path);
     my $q_db = shell_quote("$dir/$tid");
     my $q_dir = shell_quote($dir);

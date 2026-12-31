@@ -66,20 +66,24 @@ sub getopt {
   my $switch = '';
   while (my $arg = shift @ARGV) {
     msg("Checking arg=[$arg]") if $DEBUG;;
-    if ($arg =~ m/^--?([a-zA-Z_]\w*)(=(.*))?$/) {
+    if ($arg =~ m/^--?([a-zA-Z_]\w*)(=(.*))?$/
+        && (!$switch || exists $p->{$1} || $1 =~ m/^(h|help|V|version)$/)) {
       err("Option --$switch requires a value") if $switch;
       $switch = $1;
       $switch =~ m/^(h|help)$/ and show_help($self,$d,$p);
       $switch =~ m/^(V|version)$/ and show_version($self,$d);
       exists $p->{$switch} or err("Invalid option --$switch");
-      unshift @ARGV, $3 if defined $3;
-      msg("Switch=[$switch]") if $DEBUG;;
+      msg("Switch=[$switch]") if $DEBUG;
       my $s = $$p{$switch};
-      if (!defined $3 && defined $$s{type} && $$s{type} eq 'bool') {
+      if (defined $3) {
+        $$opt{$switch} = $3;
+        $switch = '';
+      }
+      elsif (defined $$s{type} && $$s{type} eq 'bool') {
         $$opt{$switch} = 1;
         $switch = '';
       }
-      elsif (!defined $3 && defined $$s{type} && $$s{type} eq 'counter') {
+      elsif (defined $$s{type} && $$s{type} eq 'counter') {
         $$opt{$switch}++;
         $switch = '';
       }

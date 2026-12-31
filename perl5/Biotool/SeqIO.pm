@@ -25,7 +25,7 @@ sub load_sequence {
 sub write_fasta {
   my($fname, $seqs, $opt) = @_;
   $$opt{width} ||= 60;
-  open my $FASTA, '>', $fname;
+  open my $FASTA, '>', $fname or err("Could not write FASTA '$fname': $!");
   for my $seq (@$seqs) {
     print $FASTA ">", $$seq{ID};
     print $FASTA " ", $$seq{DESC} if $$seq{DESC};
@@ -38,13 +38,13 @@ sub write_fasta {
 #...................................................
 sub read_fasta {
   my($fname, $opt) = @_;
-  open my $FASTA, '<', $fname;
+  open my $FASTA, '<', $fname or err("Could not read FASTA '$fname': $!");
   my @seq;
   my($id,$desc,$seq);
   while (<$FASTA>) {
     #msg("line=[$_]");
     chomp;
-    if (m/\s*>(\S+)(?:\s+(.*))?$/) {
+    if (m/^\s*>(\S+)(?:\s+(.*))?$/) {
       push @seq, { ID=>$id,DESC=>$desc,SEQ=>$seq } if $seq;
       ($id,$desc) = ($1,$2);
       #msg("id=[$id] desc=[$desc]");
@@ -79,7 +79,7 @@ my %GFFCOL = (
 
 sub read_gff3 {
   my($fname, $opt) = @_;
-  open my $GFF, '<', $fname;
+  open my $GFF, '<', $fname or err("Could not read GFF3 '$fname': $!");
   my %seq;
   my $id;  # id of curr seq when in fasta section
   while (<$GFF>) {
@@ -112,7 +112,7 @@ sub read_gff3 {
       # column 9 key value pairs
       # FIXME: handle URI encoding! URI::Escape
       for my $kv (split m';', $col[8]) {
-        my($k, $v) = split m/=/, $kv;
+        my($k, $v) = split m/=/, $kv, 2;
         $anno{$k} = uri_unescape($v);
       }
       #print STDERR Dumper(\%anno);
@@ -127,7 +127,7 @@ sub read_gff3 {
 #...................................................
 sub write_gff3 {
   my($fname, $seqs, $opt) = @_;
-  open my $GFF, '>', $fname;
+  open my $GFF, '>', $fname or err("Could not write GFF3 '$fname': $!");
   
   # header
   print $GFF "##gff-version 3\n";
@@ -168,7 +168,7 @@ sub write_gff3 {
 sub read_genbank {
   my($fname, $opt) = @_;
   my @seq;
-  open my $GBK, '<', $fname;
+  open my $GBK, '<', $fname or err("Could not read GenBank '$fname': $!");
   my %s;
   my %f;
   while (<$GBK>) {
@@ -230,7 +230,7 @@ my %GFF2GBK = (
 
 sub write_genbank {
   my($fname, $seqs, $opt) = @_;
-  open my $GBK, '>', $fname;
+  open my $GBK, '>', $fname or err("Could not write GenBank '$fname': $!");
   for my $s (@$seqs) {
     my $L = length $$s{SEQ};
 
@@ -283,7 +283,7 @@ sub write_genbank {
 sub load_bed {
   my($fname, $opt) = @_;
   my @seq;
-  open my $BED, '<', $fname;
+  open my $BED, '<', $fname or err("Could not read BED '$fname': $!");
   while (<$BED>) {
     next if m/^#/;
     chomp;

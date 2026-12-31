@@ -30,7 +30,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.5',
+    version => '0.2.6',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -102,9 +102,10 @@ sub main {
   }
 
   my $nsamp = scalar(@prefix);
+  my $batch = $nsamp < 2 ? 2 : $nsamp;
   msg("Find unique kmers from $nsamp files");
   # we perform an efficient merge sort rather than cat+sort
-  my $uniq = "$sort -m --batch-size=$nsamp $dir/*.kmers | cut -f1 | uniq > $dir/uniqmers";
+  my $uniq = "$sort -m --batch-size=$batch $dir/*.kmers | cut -f1 | uniq > $dir/uniqmers";
   run_cmd($uniq);
   run_cmd("head -n 10 $dir/uniqmers");
 

@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.22',
+    version => '0.2.23',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -69,7 +69,7 @@ sub main {
   system("sort --help | grep 'parallel=' > /dev/null")
     and err("Only GNU sort is supported, you probably have MacOS/BSD sort.");
 
-  $$opt{ARGV} or err("Please provide some contig or read files");
+  ($$opt{ARGV} && @{$$opt{ARGV}}) or err("Please provide some contig or read files");
   my @seqfile = $opt->{ARGV}->@*;
   map { -r $_ or err("Can't read input file '$_'") } @seqfile;
 

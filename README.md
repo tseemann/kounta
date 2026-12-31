@@ -10,6 +10,8 @@ Build a multi-genome unique k-mer count matrix
 
 ## Introduction
 
+<img src="kounta-logo.jpg" align="right" width="128" alt="kounta logo">
+
 This tool will take a bunch (N) of contigs (FASTA) or reads (FASTQ.gz)
 and generate a tab-separated matrix with M rows and N+1 columns,
 where M is the number of unique k-mers found across the inputs, 

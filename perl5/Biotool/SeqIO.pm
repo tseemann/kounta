@@ -264,7 +264,7 @@ sub write_genbank {
     print $GBK "ORIGIN\n";
     for (my $i=0; $i < $L ; $i+=60) {
       printf $GBK "%9d", $i+1;
-      for (my $j=0; $j<60; $j+=10) {
+      for (my $j=0; $j<60 && $i+$j < $L; $j+=10) {
         print $GBK " ", substr($$s{SEQ}, $i+$j, 10);
       }
       print $GBK "\n";

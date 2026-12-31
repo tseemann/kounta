@@ -176,6 +176,7 @@ sub read_genbank {
     # start a new record
     if (m/^LOCUS\s+(\S+)/) {
       %s = (ID => $1); # start new seq
+      %f = ();
     }
     # description
     elsif (m/^DEFINITION\s+(.*)$/) {
@@ -197,7 +198,7 @@ sub read_genbank {
         ftype => $1,
         begin => $3, 
         end => $4,
-        strand => $2 =~ m/^compl/ ? '-' : '+',
+        strand => (defined $2 && $2 =~ m/^compl/) ? '-' : '+',
       );
     }
     # /tag=value
@@ -207,8 +208,8 @@ sub read_genbank {
     # end of record
     elsif (m{^//}) {
       push @{$s{ANNO}}, { %f } if $f{ftype};
+      %f = ();
       push @seq, { %s };
-      # FIXME - do we need to flush ftypes?
     }
   }
   close $GBK;

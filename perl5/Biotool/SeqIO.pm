@@ -322,13 +322,31 @@ sub write_genbank {
 sub load_bed {
   my($fname, $opt) = @_;
   my @seq;
+  my %by_id;
   open my $BED, '<', $fname or err("Could not read BED '$fname': $!");
   while (<$BED>) {
-    next if m/^#/;
+    next if m/^(#|track\b|browser\b|\s*$)/;
     chomp;
     my @bed = split m/\t/;
-    #push @seq, { ID=>$bed[0],     
+    err("Bad BED line (expected >= 3 columns): $_") if @bed < 3;
+    my $id = $bed[0];
+    if (!exists $by_id{$id}) {
+      $by_id{$id} = { ID => $id, ANNO => [] };
+      push @seq, $by_id{$id};
+    }
+    my %anno = (
+      seqid => $id,
+      ftype => 'region',
+      begin => $bed[1] + 1,
+      end   => $bed[2],
+    );
+    $anno{Name}   = $bed[3] if defined $bed[3] && length $bed[3];
+    $anno{score}  = $bed[4] if defined $bed[4] && length $bed[4];
+    $anno{strand} = $bed[5] if defined $bed[5] && length $bed[5];
+    push @{ $by_id{$id}{ANNO} }, \%anno;
   }
+  close $BED;
+  return \@seq;
 }
 
 #..................................................
@@ -337,7 +355,22 @@ sub load_bed {
 
 sub merge_seq_hashes {
   my($s, @os) = @_;
-  return $s; 
+  my %by_id = map { $_->{ID} => $_ } @$s;
+  for my $other (@os) {
+    for my $rec (@$other) {
+      my $id = $rec->{ID};
+      err("Sequence ID '$id' not found when merging") unless exists $by_id{$id};
+      my $target = $by_id{$id};
+      if (exists $rec->{ANNO}) {
+        push @{ $target->{ANNO} }, @{ $rec->{ANNO} };
+      }
+      for my $k (keys %$rec) {
+        next if $k eq 'ID' || $k eq 'ANNO';
+        $target->{$k} //= $rec->{$k};
+      }
+    }
+  }
+  return $s;
 }
 
 #..................................................

@@ -11,6 +11,12 @@ use File::Temp;
 use File::Basename;
 use File::Path qw(make_path remove_tree);
 
+sub shell_quote {
+  my($s) = @_;
+  $s =~ s/'/'\\''/g;
+  return "'$s'";
+}
+
 sub run_cmd {
   my($cmd) = @_;
   $cmd = "LC_ALL=C $cmd";
@@ -30,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.8',
+    version => '0.2.9',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -91,33 +97,38 @@ sub main {
     
     msg("Counting k-mers in $path");
     my $fmt = $file =~ m/\.f(ast)?q/ ? "-fq -ci".$$opt{minfreq} : "-fm -ci1";
-    my $kmc = sprintf "kmc -cs65535 -m%d -sm -k%d -t%d $fmt $path $dir/$tid $dir 1>/dev/null",
+    my $q_path = shell_quote($path);
+    my $q_db = shell_quote("$dir/$tid");
+    my $q_dir = shell_quote($dir);
+    my $q_kmers = shell_quote("$dir/$tid.kmers");
+    my $kmc = sprintf "kmc -cs65535 -m%d -sm -k%d -t%d $fmt $q_path $q_db $q_dir 1>/dev/null",
                 $$opt{ram}, $$opt{kmer}, $$opt{threads};
     run_cmd($kmc);
     
     msg("Sorting k-mers in $file");    
     # https://github.com/refresh-bio/KMC/issues/131
-    # my $dump = "kmc_dump $dir/$tid /dev/stdout | $sort -k1,1d > $dir/$tid.kmers";
-    my $dump = "kmc_tools transform $dir/$tid dump -s $dir/$tid.kmers";
+    # my $dump = "kmc_dump $q_db /dev/stdout | $sort -k1,1d > $q_kmers";
+    my $dump = "kmc_tools transform $q_db dump -s $q_kmers";
     run_cmd($dump);
     unlink "$dir/$tid.kmc_suf";
     unlink "$dir/$tid.kmc_pre";
-    run_cmd("head -n 5 $dir/$tid.kmers");
+    run_cmd("head -n 5 $q_kmers");
   }
 
   my $nsamp = scalar(@prefix);
   my $batch = $nsamp < 2 ? 2 : $nsamp;
   my @pin = map { "$dir/$_.kmers" } @temp_id;
+  my @qpin = map { shell_quote($_) } @pin;
+  my $q_uniqmers = shell_quote("$dir/uniqmers");
   msg("Find unique kmers from $nsamp files");
   # we perform an efficient merge sort rather than cat+sort
-  my $uniq = "$sort -m --batch-size=$batch @pin | cut -f1 | uniq > $dir/uniqmers";
+  my $uniq = "$sort -m --batch-size=$batch @qpin | cut -f1 | uniq > $q_uniqmers";
   run_cmd($uniq);
-  run_cmd("head -n 10 $dir/uniqmers");
+  run_cmd("head -n 10 $q_uniqmers");
 
   msg("Joining uniqmers to sample k-mer counts");
-  my $pjoin = "parallel -j $$opt{threads} -v"
-            . " \"join -o '1.1 2.2' -j 1 -a 1 -e 0 $dir/uniqmers {}" 
-            . " | cut -d ' ' -f 2 > {.}.count\" ::: @pin";
+  my $jcmd = "join -o '1.1 2.2' -j 1 -a 1 -e 0 $q_uniqmers {} | cut -d ' ' -f 2 > {.}.count";
+  my $pjoin = "parallel -j $$opt{threads} -v " . shell_quote($jcmd) . " ::: @qpin";
   run_cmd($pjoin);
 
   # print header first
@@ -129,11 +140,12 @@ sub main {
   # append matrix
   msg("Combining $nsamp count files.");
   my @bits = map { "$dir/$_" } ('uniqmers', map { "$_.count" } @temp_id);
-  my $paste = "paste @bits >> ".$$opt{out};
+  my @qbits = map { shell_quote($_) } @bits;
+  my $paste = "paste @qbits >> " . shell_quote($$opt{out});
   run_cmd($paste);
 
   # finish up
-  run_cmd("wc -l @bits");  
+  run_cmd("wc -l @qbits");  
   msg("Result in:", $$opt{out});
   msg("Done.");
   return 0;

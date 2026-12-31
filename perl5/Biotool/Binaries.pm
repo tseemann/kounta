@@ -57,6 +57,7 @@ sub which_exe {
     my $path = "$dir/$exe";
     return $path if -f $path and -r _ and -x _;
   }
+  return;
 }
 
 sub require_exe {

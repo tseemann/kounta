@@ -13,14 +13,14 @@ my $DEBUG=0;
 sub validate {
   my($self, $type, $value) = @_;
   my $valid = {
-    'int'     => sub { @_[0] =~ m/^[-+]?\d+$/; },
-    'bool'    => sub { @_[0] =~ m/^(0|1)$/; },
-    'counter' => sub { @_[0] =~ m/^\d+$/; },
-    'float'   => sub { @_[0] =~ m/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/; },
-    'string'  => sub { @_[0] =~ m/\S/; },
-    'char'    => sub { length(@_[0])==1; },
-    'ifile'   => sub { -f @_[0] && -r _ },
-    'idir'    => sub { -d @_[0] && -r _ },
+    'int'     => sub { $_[0] =~ m/^[-+]?\d+$/; },
+    'bool'    => sub { $_[0] =~ m/^(0|1)$/; },
+    'counter' => sub { $_[0] =~ m/^\d+$/; },
+    'float'   => sub { $_[0] =~ m/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/; },
+    'string'  => sub { $_[0] =~ m/\S/; },
+    'char'    => sub { length($_[0])==1; },
+    'ifile'   => sub { -f $_[0] && -r _ },
+    'idir'    => sub { -d $_[0] && -r _ },
     'file'    => sub { 1 },
     'dir'     => sub { 1 },
   };

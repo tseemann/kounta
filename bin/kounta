@@ -19,9 +19,9 @@ sub shell_quote {
 
 sub run_cmd {
   my($cmd) = @_;
-  $cmd = "LC_ALL=C $cmd";
-  msg("Running: $cmd");
-  system($cmd)==0 or err("[$!] could not run: $cmd");
+  msg("Running: LC_ALL=C $cmd");
+  system('bash', '-o', 'pipefail', '-c', "export LC_ALL=C; $cmd")==0
+    or err("[$!] could not run: $cmd");
 }
 
 sub read_lines {
@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.24',
+    version => '0.2.25',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -127,7 +127,7 @@ sub main {
   run_cmd("head -n 10 $q_uniqmers");
 
   msg("Joining uniqmers to sample k-mer counts");
-  my $jcmd = "join -o '1.1 2.2' -j 1 -a 1 -e 0 $q_uniqmers {} | cut -d ' ' -f 2 > {.}.count";
+  my $jcmd = "bash -o pipefail -c " . shell_quote("join -o '1.1 2.2' -j 1 -a 1 -e 0 $q_uniqmers \"\$1\" | cut -d ' ' -f 2 > \"\$2\"") . " _ {} {.}.count";
   my $pjoin = "parallel -j $$opt{threads} -v " . shell_quote($jcmd) . " ::: @qpin";
   run_cmd($pjoin);
 

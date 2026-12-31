@@ -3,6 +3,7 @@ package Biotool::SeqIO;
 use 5.26.0;
 use strict;
 use Data::Dumper;
+use File::Basename;
 use lib '..';
 use Biotool::Logger;
 

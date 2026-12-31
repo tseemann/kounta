@@ -29,14 +29,14 @@ sub read_lines {
   open my $fh, '<', $fname or err("Can't read file: $fname");
   chomp(my @lines = <$fh>);
   close $fh;
-  return @lines;
+  return grep { m/\S/ } @lines;
 }
 
 sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.23',
+    version => '0.2.24',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },

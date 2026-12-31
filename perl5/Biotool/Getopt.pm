@@ -67,6 +67,7 @@ sub getopt {
   while (my $arg = shift @ARGV) {
     msg("Checking arg=[$arg]") if $DEBUG;;
     if ($arg =~ m/^--?([a-zA-Z_]\w*)(=(.*))?$/) {
+      err("Option --$switch requires a value") if $switch;
       $switch = $1;
       $switch =~ m/^(h|help)$/ and show_help($self,$d,$p);
       $switch =~ m/^(V|version)$/ and show_version($self,$d);
@@ -94,6 +95,7 @@ sub getopt {
       }
     }
   }
+  err("Option --$switch requires a value") if $switch;
   
   # go back and fill in defaults
   for my $switch (keys %$p) {

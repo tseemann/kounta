@@ -19,7 +19,8 @@ sub tsv {
 }
 
 sub tsv_to_matrix {
-  my($self, $fname) = @_;
+  shift if @_ && defined $_[0] && $_[0] eq __PACKAGE__;
+  my($fname) = @_;
   open my $fh, '<', $fname or err("Could not read TSV from '$fname'");
   my $matrix;
   while (<$fh>) {
@@ -30,7 +31,8 @@ sub tsv_to_matrix {
 }
 
 sub matrix_to_tsv {
-  my($self, $fname, $matrix) = @_;
+  shift if @_ && defined $_[0] && $_[0] eq __PACKAGE__;
+  my($fname, $matrix) = @_;
   open my $fh, '>', $fname or err("Could not write TSV to '$fname'");
   for my $row ($matrix->@*) {
     print $fh tsv($row->@*);

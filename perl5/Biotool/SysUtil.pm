@@ -30,9 +30,9 @@ sub sys_ram {
 }
 
 sub sys_cpus {
-  my($num)= qx(getconf _NPROCESSORS_ONLN); # POSIX
-  chomp $num;
-  return $num || 1;
+  my($num) = qx(getconf _NPROCESSORS_ONLN 2>/dev/null); # POSIX
+  chomp $num if defined $num;
+  return (defined $num && $num =~ m/^\d+$/ && $num > 0) ? $num : 1;
 }
 
 sub main {

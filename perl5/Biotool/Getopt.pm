@@ -73,9 +73,15 @@ sub getopt {
       exists $p->{$switch} or err("Invalid option --$switch");
       unshift @ARGV, $3 if defined $3;
       msg("Switch=[$switch]") if $DEBUG;;
-      my $s = $$opt{$switch};
-      $$opt{$switch}=1 if $$s{type} eq 'bool';
-      $$opt{$switch}++ if $$s{type} eq 'counter';
+      my $s = $$p{$switch};
+      if (!defined $3 && defined $$s{type} && $$s{type} eq 'bool') {
+        $$opt{$switch} = 1;
+        $switch = '';
+      }
+      elsif (!defined $3 && defined $$s{type} && $$s{type} eq 'counter') {
+        $$opt{$switch}++;
+        $switch = '';
+      }
     }
     else {
       msg("Value=[$arg]") if $DEBUG;

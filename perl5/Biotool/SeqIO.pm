@@ -7,8 +7,18 @@ use File::Basename;
 use lib '..';
 use Biotool::Logger;
 
-sub uri_escape { $_[0]; }
-sub uri_unescape { $_[0]; }
+sub uri_escape {
+  my($s) = @_;
+  return '' unless defined $s;
+  $s =~ s/([\t\n\r%;=&,])/sprintf("%%%02X", ord($1))/ge;
+  return $s;
+}
+sub uri_unescape {
+  my($s) = @_;
+  return '' unless defined $s;
+  $s =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/ge;
+  return $s;
+}
 
 #...................................................
 
@@ -151,13 +161,12 @@ sub write_gff3 {
     if (exists $s->{ANNO}) {
       for my $f (@{ $s->{ANNO} }) {
         print $GFF join("\t", 
-          map { $f->{$_} } (map { $GFFCOL{$_} } 0..7) 
+          map { (defined $f->{$_} && length $f->{$_}) ? uri_escape($f->{$_}) : '.' } (map { $GFFCOL{$_} } 0..7) 
         );
         my %SKIP = map { $_=>1 } values %GFFCOL;
-        print $GFF "\t", join(";",
-          map { $_."=".$f->{$_} }
-            (grep { ! $SKIP{$_} } keys %$f)
-        ); 
+        my @attr = map { uri_escape($_)."=".uri_escape($f->{$_}) }
+          (grep { ! $SKIP{$_} && defined $f->{$_} } sort keys %$f);
+        print $GFF "\t", (@attr ? join(";", @attr) : '.');
         print $GFF "\n";
       }
     }

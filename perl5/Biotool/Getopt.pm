@@ -16,7 +16,7 @@ sub validate {
     'int'     => sub { @_[0] =~ m/^[-+]?\d+$/; },
     'bool'    => sub { @_[0] =~ m/^(0|1)$/; },
     'counter' => sub { @_[0] =~ m/^\d+$/; },
-    'float'   => sub { @_[0] =~ m/^[+-]?\d+\.\d+$/; },
+    'float'   => sub { @_[0] =~ m/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/; },
     'string'  => sub { @_[0] =~ m/\S/; },
     'char'    => sub { length(@_[0])==1; },
     'ifile'   => sub { -f @_[0] && -r _ },

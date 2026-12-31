@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.25',
+    version => '0.2.26',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -50,6 +50,10 @@ sub main {
     tempdir => { type=>'string', default=>'auto', desc=>"Fast working directory" }
 #    binary => { type=>'', desc=>"Output binary presence/absence instead of counts" },
   });
+
+  for my $pos (qw(kmer threads ram minfreq)) {
+    err("Option --$pos must be >= 1") if $$opt{$pos} < 1;
+  }
 
   # if user provided a FOFN, add to ARGV list
   if ($$opt{fofn}) {

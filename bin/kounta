@@ -36,7 +36,7 @@ sub main {
   my $opt = Biotool::Getopt->getopt( 
   {
     name => 'kounta',
-    version => '0.2.10',
+    version => '0.2.11',
     desc => 'Build a multi-genome k-mer count matrix',
     url => 'https://github.com/tseemann/kounta',
   },
@@ -133,7 +133,7 @@ sub main {
 
   # print header first
   msg("Writing header for output file:", $$opt{out});
-  open my $OUT, '>', $$opt{out};
+  open my $OUT, '>', $$opt{out} or err("Can't write output file '$$opt{out}': $!");
   print $OUT join("\t", '#KMER', @prefix)."\n";
   close $OUT;
   
